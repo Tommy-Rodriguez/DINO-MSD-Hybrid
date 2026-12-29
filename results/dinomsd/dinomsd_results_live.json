@@ -1,0 +1,146 @@
+{
+  "config": {
+    "raiz": "/content/dados",
+    "out_dir": "/content/outputs/dinomsd",
+    "phase": "main",
+    "img_size": 448,
+    "steps": 650,
+    "batch_size": 16,
+    "top_ratio": 0.01,
+    "seed": 42
+  },
+  "gpu": "NVIDIA L4",
+  "params": {
+    "backbone_dinov2_b14_reg": 86582016,
+    "dino_msd_trainable": 25992192,
+    "no_attn_trainable": 21298176
+  },
+  "dinomsd_full": {
+    "candle": {
+      "img_auroc": 95.46,
+      "px_auroc": 99.5934599744807,
+      "au_pro": 96.23710206246918
+    },
+    "capsules": {
+      "img_auroc": 97.3,
+      "px_auroc": 99.55002392052621,
+      "au_pro": 97.82701692412282
+    },
+    "cashew": {
+      "img_auroc": 97.36000000000001,
+      "px_auroc": 99.0605632854861,
+      "au_pro": 95.93673108649404
+    },
+    "chewinggum": {
+      "img_auroc": 99.14,
+      "px_auroc": 99.60048208691482,
+      "au_pro": 94.28221032597195
+    },
+    "fryum": {
+      "img_auroc": 98.66,
+      "px_auroc": 96.93240844334517,
+      "au_pro": 94.52592299893692
+    },
+    "macaroni1": {
+      "img_auroc": 95.12,
+      "px_auroc": 99.79774593272606,
+      "au_pro": 97.75025720728982
+    },
+    "macaroni2": {
+      "img_auroc": 86.92999999999999,
+      "px_auroc": 99.8404844959601,
+      "au_pro": 98.37173871499103
+    }
+  },
+  "ablation_frozen_knn": {
+    "candle": {
+      "img_auroc": 95.78999999999999,
+      "px_auroc": 99.53500084691193,
+      "au_pro": 95.61688824026895
+    },
+    "capsules": {
+      "img_auroc": 96.7,
+      "px_auroc": 99.27289046672563,
+      "au_pro": 97.55444195103831
+    },
+    "cashew": {
+      "img_auroc": 96.17999999999999,
+      "px_auroc": 84.1538551061074,
+      "au_pro": 81.9047954672676
+    },
+    "chewinggum": {
+      "img_auroc": 97.05999999999999,
+      "px_auroc": 98.41797831395563,
+      "au_pro": 83.09178106552496
+    },
+    "fryum": {
+      "img_auroc": 98.3,
+      "px_auroc": 95.76043596246575,
+      "au_pro": 94.49880907850164
+    },
+    "macaroni1": {
+      "img_auroc": 83.62,
+      "px_auroc": 99.24887558306298,
+      "au_pro": 91.55868127034653
+    },
+    "macaroni2": {
+      "img_auroc": 84.85999999999999,
+      "px_auroc": 99.76764693864476,
+      "au_pro": 97.52148994320508
+    }
+  },
+  "ablation_no_attn": {},
+  "ablation_no_jitter": {},
+  "ablation_cnn_backbone": {},
+  "timings": {
+    "candle": {
+      "extract_sec": 19.66,
+      "train_sec": 125.47,
+      "best_val_cos": 0.04142,
+      "inference_total_sec": 1.07,
+      "inference_ms_per_img": 5.36
+    },
+    "capsules": {
+      "extract_sec": 12.58,
+      "train_sec": 122.33,
+      "best_val_cos": 0.05516,
+      "inference_total_sec": 0.95,
+      "inference_ms_per_img": 5.91
+    },
+    "cashew": {
+      "extract_sec": 10.76,
+      "train_sec": 122.15,
+      "best_val_cos": 0.07378,
+      "inference_total_sec": 0.8,
+      "inference_ms_per_img": 5.36
+    },
+    "chewinggum": {
+      "extract_sec": 10.62,
+      "train_sec": 122.05,
+      "best_val_cos": 0.07473,
+      "inference_total_sec": 0.88,
+      "inference_ms_per_img": 5.89
+    },
+    "fryum": {
+      "extract_sec": 10.53,
+      "train_sec": 122.16,
+      "best_val_cos": 0.05174,
+      "inference_total_sec": 0.9,
+      "inference_ms_per_img": 6.0
+    },
+    "macaroni1": {
+      "extract_sec": 19.1,
+      "train_sec": 123.29,
+      "best_val_cos": 0.0392,
+      "inference_total_sec": 1.17,
+      "inference_ms_per_img": 5.85
+    },
+    "macaroni2": {
+      "extract_sec": 19.11,
+      "train_sec": 123.31,
+      "best_val_cos": 0.04109,
+      "inference_total_sec": 1.07,
+      "inference_ms_per_img": 5.35
+    }
+  }
+}

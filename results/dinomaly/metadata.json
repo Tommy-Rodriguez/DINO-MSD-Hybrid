@@ -1,0 +1,10 @@
+{
+  "method": "Dinomaly (CVPR 2025, Unified Multi-Class)",
+  "repo_url": "https://github.com/guojiajeremy/Dinomaly",
+  "commit_hash": "1f252be03a918789b19848f0ca37166e7c28dada",
+  "gpu": "NVIDIA L4",
+  "command": "python3 -u dinomaly_visa_uni.py --data_path /content/visa_mvtec_kit --save_dir /content/outputs/dinomaly/saved_results --save_name dinomaly_visa_uni_tp2_kit --device cuda:0 --total_iters 5000 --cache_encoder --export_dir /content/outputs/dinomaly/raw_exports",
+  "eval_command": "python3 /content/eval_dinomaly_kit.py --raiz /content/dados --symlinks_dir /content/visa_mvtec_kit --raw_dir /content/outputs/dinomaly/raw_exports --out_dir /content/outputs/dinomaly --image_size 448 --crop_size 392",
+  "elapsed_sec": 2400.96,
+  "notes": "Treinado do zero (sem checkpoints pr\u00e9-treinados em anomalias; apenas DINOv2 ViT-B/14-reg LVD-142M) por 5.000 itera\u00e7\u00f5es unificadas (checkpoint oficial intermedi\u00e1rio de dinomaly_visa_uni.py, ~10.3 \u00e9pocas completas, TF32+FP32 com eps=1e-6 recomendado pelo README dos autores e cache alg\u00e9brico exato do encoder congelado) no split train oficial do tp1_utils. Resolu\u00e7\u00e3o oficial 448 com recorte central 392, reposicionado via U.mapa_para_eval(..., tamanho_entrada=448, recorte=392). Teste avaliado uma \u00fanica vez ao final (R2)."
+}

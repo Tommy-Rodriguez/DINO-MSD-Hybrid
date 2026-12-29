@@ -1,0 +1,153 @@
+{
+  "best": {
+    "alpha": 0.55,
+    "top_ratio": 0.01,
+    "mean_val_syn_auroc": 98.383
+  },
+  "grid": {
+    "alpha=0.0_top=0.0025": {
+      "mean_val_syn_auroc": 97.44,
+      "per_cat": [
+        99.94,
+        98.36,
+        94.02
+      ]
+    },
+    "alpha=0.0_top=0.005": {
+      "mean_val_syn_auroc": 97.658,
+      "per_cat": [
+        99.94,
+        98.52,
+        94.52
+      ]
+    },
+    "alpha=0.0_top=0.01": {
+      "mean_val_syn_auroc": 97.877,
+      "per_cat": [
+        99.95,
+        98.58,
+        95.1
+      ]
+    },
+    "alpha=0.4_top=0.0025": {
+      "mean_val_syn_auroc": 98.021,
+      "per_cat": [
+        99.95,
+        98.35,
+        95.77
+      ]
+    },
+    "alpha=0.4_top=0.005": {
+      "mean_val_syn_auroc": 98.198,
+      "per_cat": [
+        99.96,
+        98.52,
+        96.11
+      ]
+    },
+    "alpha=0.4_top=0.01": {
+      "mean_val_syn_auroc": 98.296,
+      "per_cat": [
+        99.98,
+        98.51,
+        96.41
+      ]
+    },
+    "alpha=0.55_top=0.0025": {
+      "mean_val_syn_auroc": 98.202,
+      "per_cat": [
+        99.93,
+        98.28,
+        96.4
+      ]
+    },
+    "alpha=0.55_top=0.005": {
+      "mean_val_syn_auroc": 98.346,
+      "per_cat": [
+        99.96,
+        98.47,
+        96.6
+      ]
+    },
+    "alpha=0.55_top=0.01": {
+      "mean_val_syn_auroc": 98.383,
+      "per_cat": [
+        99.99,
+        98.37,
+        96.79
+      ]
+    },
+    "alpha=0.65_top=0.0025": {
+      "mean_val_syn_auroc": 98.148,
+      "per_cat": [
+        99.9,
+        98.1,
+        96.44
+      ]
+    },
+    "alpha=0.65_top=0.005": {
+      "mean_val_syn_auroc": 98.251,
+      "per_cat": [
+        99.94,
+        98.27,
+        96.54
+      ]
+    },
+    "alpha=0.65_top=0.01": {
+      "mean_val_syn_auroc": 98.23,
+      "per_cat": [
+        99.98,
+        98.1,
+        96.62
+      ]
+    },
+    "alpha=0.8_top=0.0025": {
+      "mean_val_syn_auroc": 97.79,
+      "per_cat": [
+        99.88,
+        97.36,
+        96.14
+      ]
+    },
+    "alpha=0.8_top=0.005": {
+      "mean_val_syn_auroc": 97.893,
+      "per_cat": [
+        99.93,
+        97.43,
+        96.32
+      ]
+    },
+    "alpha=0.8_top=0.01": {
+      "mean_val_syn_auroc": 97.798,
+      "per_cat": [
+        99.98,
+        97.32,
+        96.1
+      ]
+    },
+    "alpha=1.0_top=0.0025": {
+      "mean_val_syn_auroc": 95.033,
+      "per_cat": [
+        99.84,
+        90.26,
+        95.0
+      ]
+    },
+    "alpha=1.0_top=0.005": {
+      "mean_val_syn_auroc": 95.206,
+      "per_cat": [
+        99.88,
+        90.9,
+        94.84
+      ]
+    },
+    "alpha=1.0_top=0.01": {
+      "mean_val_syn_auroc": 95.23,
+      "per_cat": [
+        99.94,
+        91.58,
+        94.17
+      ]
+    }
+  }
+}

@@ -1,0 +1,414 @@
+{
+  "config": {
+    "raiz": "/content/dados",
+    "out_dir": "/content/outputs/dinomsd",
+    "phase": "ablations",
+    "img_size": 448,
+    "steps": 650,
+    "batch_size": 16,
+    "top_ratio": 0.01,
+    "seed": 42
+  },
+  "gpu": "NVIDIA L4",
+  "params": {
+    "backbone_dinov2_b14_reg": 86582016,
+    "dino_msd_trainable": 25992192,
+    "no_attn_trainable": 21298176
+  },
+  "dinomsd_full": {
+    "candle": {
+      "img_auroc": 95.46,
+      "px_auroc": 99.5934599744807,
+      "au_pro": 96.23710206246918
+    },
+    "capsules": {
+      "img_auroc": 97.3,
+      "px_auroc": 99.55002392052621,
+      "au_pro": 97.82701692412282
+    },
+    "cashew": {
+      "img_auroc": 97.36000000000001,
+      "px_auroc": 99.0605632854861,
+      "au_pro": 95.93673108649404
+    },
+    "chewinggum": {
+      "img_auroc": 99.14,
+      "px_auroc": 99.60048208691482,
+      "au_pro": 94.28221032597195
+    },
+    "fryum": {
+      "img_auroc": 98.66,
+      "px_auroc": 96.93240844334517,
+      "au_pro": 94.52592299893692
+    },
+    "macaroni1": {
+      "img_auroc": 95.12,
+      "px_auroc": 99.79774593272606,
+      "au_pro": 97.75025720728982
+    },
+    "macaroni2": {
+      "img_auroc": 86.92999999999999,
+      "px_auroc": 99.8404844959601,
+      "au_pro": 98.37173871499103
+    },
+    "pcb1": {
+      "img_auroc": 97.28000000000002,
+      "px_auroc": 99.59565118860006,
+      "au_pro": 96.52777390232211
+    },
+    "pcb2": {
+      "img_auroc": 94.68,
+      "px_auroc": 97.45094431998697,
+      "au_pro": 91.32527492763629
+    },
+    "pcb3": {
+      "img_auroc": 97.82178217821782,
+      "px_auroc": 98.5169963830906,
+      "au_pro": 94.75362811727669
+    },
+    "pcb4": {
+      "img_auroc": 99.60396039603961,
+      "px_auroc": 98.68665822801535,
+      "au_pro": 94.77352185254976
+    },
+    "pipe_fryum": {
+      "img_auroc": 98.78,
+      "px_auroc": 99.29059066949203,
+      "au_pro": 97.88623664408021
+    }
+  },
+  "ablation_frozen_knn": {
+    "candle": {
+      "img_auroc": 95.78999999999999,
+      "px_auroc": 99.53500084691193,
+      "au_pro": 95.61688824026895
+    },
+    "capsules": {
+      "img_auroc": 96.7,
+      "px_auroc": 99.27289046672563,
+      "au_pro": 97.55444195103831
+    },
+    "cashew": {
+      "img_auroc": 96.17999999999999,
+      "px_auroc": 84.1538551061074,
+      "au_pro": 81.9047954672676
+    },
+    "chewinggum": {
+      "img_auroc": 97.05999999999999,
+      "px_auroc": 98.41797831395563,
+      "au_pro": 83.09178106552496
+    },
+    "fryum": {
+      "img_auroc": 98.3,
+      "px_auroc": 95.76043596246575,
+      "au_pro": 94.49880907850164
+    },
+    "macaroni1": {
+      "img_auroc": 83.62,
+      "px_auroc": 99.24887558306298,
+      "au_pro": 91.55868127034653
+    },
+    "macaroni2": {
+      "img_auroc": 84.85999999999999,
+      "px_auroc": 99.76764693864476,
+      "au_pro": 97.52148994320508
+    },
+    "pcb1": {
+      "img_auroc": 95.92999999999999,
+      "px_auroc": 99.52527262845032,
+      "au_pro": 95.60217474899702
+    },
+    "pcb2": {
+      "img_auroc": 95.54,
+      "px_auroc": 98.42341908653268,
+      "au_pro": 90.82151378289716
+    },
+    "pcb3": {
+      "img_auroc": 98.17821782178217,
+      "px_auroc": 98.77736596215676,
+      "au_pro": 93.0965629209639
+    },
+    "pcb4": {
+      "img_auroc": 99.9009900990099,
+      "px_auroc": 98.66771081846382,
+      "au_pro": 92.65811368038028
+    },
+    "pipe_fryum": {
+      "img_auroc": 97.86,
+      "px_auroc": 98.9289361108959,
+      "au_pro": 97.89993172749372
+    }
+  },
+  "ablation_no_attn": {
+    "candle": {
+      "img_auroc": 95.49,
+      "px_auroc": 99.59597553654301,
+      "au_pro": 96.16819360863815
+    },
+    "capsules": {
+      "img_auroc": 97.83333333333334,
+      "px_auroc": 99.65771309882028,
+      "au_pro": 98.3530052159548
+    },
+    "cashew": {
+      "img_auroc": 97.98,
+      "px_auroc": 97.77277709290102,
+      "au_pro": 96.858389089119
+    },
+    "chewinggum": {
+      "img_auroc": 99.4,
+      "px_auroc": 99.61726003889152,
+      "au_pro": 94.31383762314051
+    },
+    "fryum": {
+      "img_auroc": 98.8,
+      "px_auroc": 97.16736783588543,
+      "au_pro": 94.77991497126965
+    },
+    "macaroni1": {
+      "img_auroc": 96.83999999999999,
+      "px_auroc": 99.84651016039332,
+      "au_pro": 98.27596422970805
+    },
+    "macaroni2": {
+      "img_auroc": 92.25,
+      "px_auroc": 99.87499798376422,
+      "au_pro": 98.7826591017987
+    },
+    "pcb1": {
+      "img_auroc": 97.59,
+      "px_auroc": 99.67029121887794,
+      "au_pro": 96.94637507721
+    },
+    "pcb2": {
+      "img_auroc": 96.89999999999999,
+      "px_auroc": 98.05993301184775,
+      "au_pro": 93.38148317363253
+    },
+    "pcb3": {
+      "img_auroc": 98.1980198019802,
+      "px_auroc": 98.69596439282108,
+      "au_pro": 95.54342032300345
+    },
+    "pcb4": {
+      "img_auroc": 99.73267326732673,
+      "px_auroc": 99.01460594342723,
+      "au_pro": 95.65573254932366
+    },
+    "pipe_fryum": {
+      "img_auroc": 99.24,
+      "px_auroc": 99.27800264216845,
+      "au_pro": 97.96541124242796
+    }
+  },
+  "ablation_no_jitter": {
+    "candle": {
+      "img_auroc": 94.87999999999998,
+      "px_auroc": 99.59729882685129,
+      "au_pro": 96.20093819291189
+    },
+    "capsules": {
+      "img_auroc": 97.55,
+      "px_auroc": 99.50864342863785,
+      "au_pro": 97.79630033016961
+    },
+    "cashew": {
+      "img_auroc": 97.52,
+      "px_auroc": 98.24379688801346,
+      "au_pro": 96.1512955867928
+    },
+    "chewinggum": {
+      "img_auroc": 99.18,
+      "px_auroc": 99.59430435644887,
+      "au_pro": 94.25260997460903
+    },
+    "fryum": {
+      "img_auroc": 98.72000000000001,
+      "px_auroc": 97.03735863269664,
+      "au_pro": 94.36205644578031
+    },
+    "macaroni1": {
+      "img_auroc": 94.60000000000001,
+      "px_auroc": 99.75657417332233,
+      "au_pro": 97.36918927673082
+    },
+    "macaroni2": {
+      "img_auroc": 85.97,
+      "px_auroc": 99.8310580935466,
+      "au_pro": 98.26028719592865
+    },
+    "pcb1": {
+      "img_auroc": 96.69,
+      "px_auroc": 99.56041423206953,
+      "au_pro": 96.42227699135563
+    },
+    "pcb2": {
+      "img_auroc": 95.35000000000001,
+      "px_auroc": 97.8691476338783,
+      "au_pro": 92.38576391170535
+    },
+    "pcb3": {
+      "img_auroc": 96.87128712871286,
+      "px_auroc": 98.35608465554586,
+      "au_pro": 94.27448944925199
+    },
+    "pcb4": {
+      "img_auroc": 99.58415841584159,
+      "px_auroc": 98.74347149450848,
+      "au_pro": 94.95592786135583
+    },
+    "pipe_fryum": {
+      "img_auroc": 98.82,
+      "px_auroc": 99.30504165087697,
+      "au_pro": 97.85295868491121
+    }
+  },
+  "ablation_cnn_backbone": {
+    "candle": {
+      "img_auroc": 89.75,
+      "px_auroc": 97.96944855319343,
+      "au_pro": 93.1276666906644
+    },
+    "capsules": {
+      "img_auroc": 81.76666666666665,
+      "px_auroc": 94.3243676584927,
+      "au_pro": 57.224393089549466
+    },
+    "cashew": {
+      "img_auroc": 90.24,
+      "px_auroc": 98.16543235730136,
+      "au_pro": 78.47286191859162
+    },
+    "chewinggum": {
+      "img_auroc": 98.22,
+      "px_auroc": 98.22754670417886,
+      "au_pro": 78.72194645873125
+    },
+    "fryum": {
+      "img_auroc": 89.72,
+      "px_auroc": 92.04889429029429,
+      "au_pro": 59.41280741430213
+    },
+    "macaroni1": {
+      "img_auroc": 76.1,
+      "px_auroc": 86.08372629581574,
+      "au_pro": 57.43460000570486
+    },
+    "macaroni2": {
+      "img_auroc": 56.59,
+      "px_auroc": 87.80200883858468,
+      "au_pro": 53.61245590262084
+    },
+    "pcb1": {
+      "img_auroc": 79.08,
+      "px_auroc": 97.65429092180656,
+      "au_pro": 62.23800146005401
+    },
+    "pcb2": {
+      "img_auroc": 72.82000000000001,
+      "px_auroc": 93.28352047800175,
+      "au_pro": 62.77750438252768
+    },
+    "pcb3": {
+      "img_auroc": 84.07920792079207,
+      "px_auroc": 96.77549279859994,
+      "au_pro": 67.00283054810075
+    },
+    "pcb4": {
+      "img_auroc": 92.25742574257426,
+      "px_auroc": 97.31661658370673,
+      "au_pro": 80.85933068578758
+    },
+    "pipe_fryum": {
+      "img_auroc": 93.54,
+      "px_auroc": 98.55839290194562,
+      "au_pro": 78.25712512200154
+    }
+  },
+  "timings": {
+    "candle": {
+      "extract_sec": 19.66,
+      "train_sec": 125.47,
+      "best_val_cos": 0.04142,
+      "inference_total_sec": 1.07,
+      "inference_ms_per_img": 5.36
+    },
+    "capsules": {
+      "extract_sec": 12.58,
+      "train_sec": 122.33,
+      "best_val_cos": 0.05516,
+      "inference_total_sec": 0.95,
+      "inference_ms_per_img": 5.91
+    },
+    "cashew": {
+      "extract_sec": 10.76,
+      "train_sec": 122.15,
+      "best_val_cos": 0.07378,
+      "inference_total_sec": 0.8,
+      "inference_ms_per_img": 5.36
+    },
+    "chewinggum": {
+      "extract_sec": 10.62,
+      "train_sec": 122.05,
+      "best_val_cos": 0.07473,
+      "inference_total_sec": 0.88,
+      "inference_ms_per_img": 5.89
+    },
+    "fryum": {
+      "extract_sec": 10.53,
+      "train_sec": 122.16,
+      "best_val_cos": 0.05174,
+      "inference_total_sec": 0.9,
+      "inference_ms_per_img": 6.0
+    },
+    "macaroni1": {
+      "extract_sec": 19.1,
+      "train_sec": 123.29,
+      "best_val_cos": 0.0392,
+      "inference_total_sec": 1.17,
+      "inference_ms_per_img": 5.85
+    },
+    "macaroni2": {
+      "extract_sec": 19.11,
+      "train_sec": 123.31,
+      "best_val_cos": 0.04109,
+      "inference_total_sec": 1.07,
+      "inference_ms_per_img": 5.35
+    },
+    "pcb1": {
+      "extract_sec": 16.48,
+      "train_sec": 123.27,
+      "best_val_cos": 0.05365,
+      "inference_total_sec": 1.07,
+      "inference_ms_per_img": 5.35
+    },
+    "pcb2": {
+      "extract_sec": 16.32,
+      "train_sec": 123.29,
+      "best_val_cos": 0.07217,
+      "inference_total_sec": 1.14,
+      "inference_ms_per_img": 5.69
+    },
+    "pcb3": {
+      "extract_sec": 15.78,
+      "train_sec": 123.28,
+      "best_val_cos": 0.04674,
+      "inference_total_sec": 1.12,
+      "inference_ms_per_img": 5.57
+    },
+    "pcb4": {
+      "extract_sec": 19.45,
+      "train_sec": 123.6,
+      "best_val_cos": 0.06777,
+      "inference_total_sec": 1.1,
+      "inference_ms_per_img": 5.47
+    },
+    "pipe_fryum": {
+      "extract_sec": 8.72,
+      "train_sec": 122.71,
+      "best_val_cos": 0.04373,
+      "inference_total_sec": 0.86,
+      "inference_ms_per_img": 5.76
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "method": "AnomalyDINO (WACV 2025)",
+  "repo_url": "https://github.com/dammsi/AnomalyDINO",
+  "commit_hash": "dd35b0f1f6ff6146d196fe4efd3457a58ebcb1e0",
+  "gpu": "NVIDIA L4",
+  "faiss_gpu": true,
+  "command": "python3 run_anomalydino.py --dataset VisA --model_name dinov2_vits14 --resolution 448 --preprocess informed --shots -1 --num_seeds 1 --no-save_examples --eval_clf --no-eval_segm --data_root /content/visa_mvtec_kit --tag tp2_kit",
+  "eval_command": "python3 /content/eval_anomalydino_kit.py --raiz /content/dados --symlinks_dir /content/visa_mvtec_kit --results_dir /content/baselines/AnomalyDINO/results_VisA/dinov2_vits14_448/-1-shot_preprocess=informed_tp2_kit --out_dir /content/outputs/anomalydino --seed 0",
+  "elapsed_sec": 615.85,
+  "notes": "Full-shot (-1) sobre o split train oficial do tp1_utils; preprocess=informed (masking=True, rotation=False no VisA); avaliado com tp1_utils.avaliar_categoria."
+}

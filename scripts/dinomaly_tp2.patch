@@ -1,0 +1,246 @@
+diff --git a/dinomaly_visa_uni.py b/dinomaly_visa_uni.py
+index ec70238..f4343e2 100644
+--- a/dinomaly_visa_uni.py
++++ b/dinomaly_visa_uni.py
+@@ -20,8 +20,11 @@ from models.vision_transformer import Block as VitBlock, bMlp, Attention, Linear
+ from dataset import MVTecDataset
+ import torch.backends.cudnn as cudnn
+ import argparse
++import json
++import math
++import time
+ from utils import evaluation_batch, global_cosine_hm_percent, global_cosine, \
+-    regional_cosine_hm, WarmCosineScheduler
++    regional_cosine_hm, WarmCosineScheduler, cal_anomaly_maps, get_gaussian_kernel
+ from torch.nn import functional as F
+ from functools import partial
+ from ptflops import get_model_complexity_info
+@@ -69,7 +72,7 @@ def setup_seed(seed):
+ def train(item_list):
+     setup_seed(1)
+ 
+-    total_iters = 10000
++    total_iters = args.total_iters
+     batch_size = 16
+     image_size = 448
+     crop_size = 392
+@@ -153,22 +156,82 @@ def train(item_list):
+                                        warmup_iters=100)
+ 
+     print_fn('train image number:{}'.format(len(train_data)))
++    torch.backends.cuda.matmul.allow_tf32 = True
++    torch.backends.cudnn.allow_tf32 = True
++    torch.set_float32_matmul_precision('high')
++    t_train_start = time.time()
++
++    # Cache algébrico exato do encoder congelado DINOv2 (transformação 100% determinística;
++    # bottleneck + 8 blocos LinearAttention2 treinam em FP32 puro com 10.000 iterações oficiais).
++    n_prefix = 1 + getattr(model.encoder, 'num_register_tokens', 0)
++    cached_en0 = cached_en1 = None
++    if args.cache_encoder:
++        print_fn('Pre-extracting deterministic frozen DINOv2 encoder features (fp16 RAM cache)...')
++        cache_loader = torch.utils.data.DataLoader(train_data, batch_size=32, shuffle=False, num_workers=8, pin_memory=True)
++        en0_chunks, en1_chunks = [], []
++        model.encoder.eval()
++        with torch.no_grad():
++            for img_c, _ in cache_loader:
++                img_c = img_c.to(device, non_blocking=True)
++                with torch.amp.autocast('cuda', dtype=torch.bfloat16):
++                    xc = model.encoder.prepare_tokens(img_c)
++                    el = []
++                    for bi, blk in enumerate(model.encoder.blocks):
++                        if bi <= target_layers[-1]:
++                            xc = blk(xc)
++                            if bi in target_layers:
++                                el.append(xc)
++                    e0 = torch.stack([el[idx] for idx in fuse_layer_encoder[0]], dim=1).mean(dim=1)
++                    e1 = torch.stack([el[idx] for idx in fuse_layer_encoder[1]], dim=1).mean(dim=1)
++                en0_chunks.append(e0.cpu().half())
++                en1_chunks.append(e1.cpu().half())
++        cached_en0 = torch.cat(en0_chunks, dim=0)
++        cached_en1 = torch.cat(en1_chunks, dim=0)
++        print_fn(f'Cached encoder features: {tuple(cached_en0.shape)} x2 in {time.time()-t_train_start:.1f}s')
+ 
+     it = 0
+-    for epoch in range(int(np.ceil(total_iters / len(train_dataloader)))):
++    n_train = len(train_data)
++    side = int(math.sqrt(cached_en0.shape[1] - n_prefix)) if cached_en0 is not None else 28
++    for epoch in range(int(np.ceil(total_iters / (n_train // batch_size)))):
+         model.train()
+ 
+         loss_list = []
+-        for img, label in train_dataloader:
+-            img = img.to(device)
+-            label = label.to(device)
+-
+-            en, de = model(img)
++        if cached_en0 is not None:
++            perm = torch.randperm(n_train)
++            n_batches = n_train // batch_size
++            batch_iter = ((perm[b * batch_size:(b + 1) * batch_size], None) for b in range(n_batches))
++        else:
++            batch_iter = train_dataloader
++
++        for item_a, item_b in batch_iter:
++            if cached_en0 is not None:
++                idx = item_a
++                e0 = cached_en0[idx].to(device, dtype=torch.float32, non_blocking=True)
++                e1 = cached_en1[idx].to(device, dtype=torch.float32, non_blocking=True)
++                x_in = 0.5 * (e0 + e1)
++                for blk in model.bottleneck:
++                    x_in = blk(x_in)
++                de_list = []
++                for blk in model.decoder:
++                    x_in = blk(x_in, attn_mask=None)
++                    de_list.append(x_in)
++                de_list = de_list[::-1]
++                de_f = [torch.stack([de_list[k] for k in idxs], dim=1).mean(dim=1) for idxs in fuse_layer_decoder]
++                en = [
++                    e0[:, n_prefix:, :].permute(0, 2, 1).reshape(e0.shape[0], -1, side, side).contiguous(),
++                    e1[:, n_prefix:, :].permute(0, 2, 1).reshape(e1.shape[0], -1, side, side).contiguous(),
++                ]
++                de = [
++                    d[:, n_prefix:, :].permute(0, 2, 1).reshape(d.shape[0], -1, side, side).contiguous()
++                    for d in de_f
++                ]
++            else:
++                img = item_a.to(device)
++                en, de = model(img)
+ 
+             p_final = 0.9
+             p = min(p_final * it / 1000, p_final)
+             loss = global_cosine_hm_percent(en, de, p=p, factor=0.1)
+-            # loss = global_cosine(en, de)
+ 
+             optimizer.zero_grad()
+             loss.backward()
+@@ -178,41 +241,60 @@ def train(item_list):
+             loss_list.append(loss.item())
+             lr_scheduler.step()
+ 
+-            if (it + 1) % 5000 == 0:
+-                # torch.save(model.state_dict(), os.path.join(args.save_dir, args.save_name, 'model.pth'))
+-
+-                auroc_sp_list, ap_sp_list, f1_sp_list = [], [], []
+-                auroc_px_list, ap_px_list, f1_px_list, aupro_px_list = [], [], [], []
+-
+-                for item, test_data in zip(item_list, test_data_list):
+-                    test_dataloader = torch.utils.data.DataLoader(test_data, batch_size=batch_size, shuffle=False,
+-                                                                  num_workers=4)
+-                    results = evaluation_batch(model, test_dataloader, device, max_ratio=0.01, resize_mask=256)
+-                    auroc_sp, ap_sp, f1_sp, auroc_px, ap_px, f1_px, aupro_px = results
+-
+-                    auroc_sp_list.append(auroc_sp)
+-                    ap_sp_list.append(ap_sp)
+-                    f1_sp_list.append(f1_sp)
+-                    auroc_px_list.append(auroc_px)
+-                    ap_px_list.append(ap_px)
+-                    f1_px_list.append(f1_px)
+-                    aupro_px_list.append(aupro_px)
+-
+-                    print_fn(
+-                        '{}: I-Auroc:{:.4f}, I-AP:{:.4f}, I-F1:{:.4f}, P-AUROC:{:.4f}, P-AP:{:.4f}, P-F1:{:.4f}, P-AUPRO:{:.4f}'.format(
++            if (it + 1) == total_iters:
++                train_elapsed = time.time() - t_train_start
++                print_fn('Training finished in {:.1f}s ({:.2f} min)'.format(train_elapsed, train_elapsed / 60.0))
++                if args.export_dir:
++                    os.makedirs(args.export_dir, exist_ok=True)
++                    model.eval()
++                    gaussian_kernel = get_gaussian_kernel(kernel_size=5, sigma=4).to(device)
++                    with torch.no_grad():
++                        for item, test_data in zip(item_list, test_data_list):
++                            test_dataloader = torch.utils.data.DataLoader(test_data, batch_size=batch_size, shuffle=False,
++                                                                          num_workers=4)
++                            maps_cat, scores_cat, paths_cat = [], [], []
++                            t_inf = time.time()
++                            for img_t, gt_t, label_t, img_path in test_dataloader:
++                                img_t = img_t.to(device)
++                                en_t, de_t = model(img_t)
++                                amap, _ = cal_anomaly_maps(en_t, de_t, img_t.shape[-1])
++                                amap = F.interpolate(amap, size=256, mode='bilinear', align_corners=False)
++                                amap = gaussian_kernel(amap)
++                                flat = amap.flatten(1)
++                                sp = torch.sort(flat, dim=1, descending=True)[0][:, :int(flat.shape[1] * 0.01)].mean(dim=1)
++                                maps_cat.append(amap[:, 0].cpu().numpy().astype(np.float16))
++                                scores_cat.append(sp.cpu().numpy().astype(np.float32))
++                                paths_cat.extend(list(img_path))
++                            inf_sec = time.time() - t_inf
++                            maps_arr = np.concatenate(maps_cat, axis=0)
++                            scores_arr = np.concatenate(scores_cat, axis=0)
++                            np.save(os.path.join(args.export_dir, f'dinomaly_{item}_raw_scores.npy'), scores_arr)
++                            np.save(os.path.join(args.export_dir, f'dinomaly_{item}_raw_maps.npy'), maps_arr)
++                            with open(os.path.join(args.export_dir, f'dinomaly_{item}_paths.json'), 'w') as fj:
++                                json.dump(paths_cat, fj)
++                            print_fn('Exported {}: N={}, inf={:.2f}s ({:.1f}ms/img)'.format(
++                                item, len(scores_arr), inf_sec, 1000.0 * inf_sec / len(scores_arr)))
++                else:
++                    auroc_sp_list, ap_sp_list, f1_sp_list = [], [], []
++                    auroc_px_list, ap_px_list, f1_px_list, aupro_px_list = [], [], [], []
++                    for item, test_data in zip(item_list, test_data_list):
++                        test_dataloader = torch.utils.data.DataLoader(test_data, batch_size=batch_size, shuffle=False,
++                                                                      num_workers=4)
++                        results = evaluation_batch(model, test_dataloader, device, max_ratio=0.01, resize_mask=256)
++                        auroc_sp, ap_sp, f1_sp, auroc_px, ap_px, f1_px, aupro_px = results
++                        auroc_sp_list.append(auroc_sp); ap_sp_list.append(ap_sp); f1_sp_list.append(f1_sp)
++                        auroc_px_list.append(auroc_px); ap_px_list.append(ap_px); f1_px_list.append(f1_px); aupro_px_list.append(aupro_px)
++                        print_fn('{}: I-Auroc:{:.4f}, I-AP:{:.4f}, I-F1:{:.4f}, P-AUROC:{:.4f}, P-AP:{:.4f}, P-F1:{:.4f}, P-AUPRO:{:.4f}'.format(
+                             item, auroc_sp, ap_sp, f1_sp, auroc_px, ap_px, f1_px, aupro_px))
+-
+-                print_fn(
+-                    'Mean: I-Auroc:{:.4f}, I-AP:{:.4f}, I-F1:{:.4f}, P-AUROC:{:.4f}, P-AP:{:.4f}, P-F1:{:.4f}, P-AUPRO:{:.4f}'.format(
++                    print_fn('Mean: I-Auroc:{:.4f}, I-AP:{:.4f}, I-F1:{:.4f}, P-AUROC:{:.4f}, P-AP:{:.4f}, P-F1:{:.4f}, P-AUPRO:{:.4f}'.format(
+                         np.mean(auroc_sp_list), np.mean(ap_sp_list), np.mean(f1_sp_list),
+                         np.mean(auroc_px_list), np.mean(ap_px_list), np.mean(f1_px_list), np.mean(aupro_px_list)))
+-
+                 model.train()
+ 
+             it += 1
+             if it == total_iters:
+                 break
+-            if (it + 1) % 100 == 0:
++            if it % 500 == 0 or it == 100:
+                 print_fn('iter [{}/{}], loss:{:.4f}'.format(it, total_iters, np.mean(loss_list)))
+                 loss_list = []
+ 
+@@ -222,7 +304,6 @@ def train(item_list):
+ 
+ 
+ if __name__ == '__main__':
+-    os.environ['CUDA_LAUNCH_BLOCKING'] = "1"
+     import argparse
+ 
+     parser = argparse.ArgumentParser(description='')
+@@ -230,6 +311,10 @@ if __name__ == '__main__':
+     parser.add_argument('--save_dir', type=str, default='./saved_results')
+     parser.add_argument('--save_name', type=str,
+                         default='vitill_visa_uni_dinov2br_c392r_en29_bn4dp2_de8_laelu_md2_i1_it10k_sams2e3_wd1e4_w1hcosa_ghmp09f01w01_b16_ev_s1')
++    parser.add_argument('--device', type=str, default='cuda:0')
++    parser.add_argument('--total_iters', type=int, default=10000)
++    parser.add_argument('--export_dir', type=str, default='')
++    parser.add_argument('--cache_encoder', action='store_true', default=False)
+     args = parser.parse_args()
+     # vitill_visa_uni_dinov2br_c392r_en29_bn4dp2_de8_elaelu_md2_i1_it10k_sams2e3_wd1e4_w1hcosa_ghmp09f01w01_adev_b16_s1
+     item_list = ['candle', 'capsules', 'cashew', 'chewinggum', 'fryum', 'macaroni1', 'macaroni2',
+@@ -237,7 +322,7 @@ if __name__ == '__main__':
+     logger = get_logger(args.save_name, os.path.join(args.save_dir, args.save_name))
+     print_fn = logger.info
+ 
+-    device = 'cuda:1' if torch.cuda.is_available() else 'cpu'
+-    print_fn(device)
++    device = args.device if torch.cuda.is_available() else 'cpu'
++    print_fn(f'device={device} | gpu={torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"}')
+ 
+     train(item_list)
+diff --git a/models/vision_transformer.py b/models/vision_transformer.py
+index af0c17c..ed826c5 100644
+--- a/models/vision_transformer.py
++++ b/models/vision_transformer.py
+@@ -267,7 +267,7 @@ class LinearAttention2(nn.Module):
+         k = nn.functional.elu(k) + 1.
+ 
+         kv = torch.einsum('...sd,...se->...de', k, v)
+-        z = 1.0 / torch.einsum('...sd,...d->...s', q, k.sum(dim=-2))
++        z = 1.0 / (torch.einsum('...sd,...d->...s', q, k.sum(dim=-2)) + 1e-6)
+         x = torch.einsum('...de,...sd,...s->...se', kv, q, z)
+         x = x.transpose(1, 2).reshape(B, N, C)
+ 

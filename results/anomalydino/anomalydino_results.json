@@ -1,0 +1,114 @@
+{
+  "resultados": {
+    "candle": {
+      "img_auroc": 96.30000000000001,
+      "px_auroc": 99.2875655918668,
+      "au_pro": 96.80611142116352
+    },
+    "capsules": {
+      "img_auroc": 98.8,
+      "px_auroc": 97.79267446504818,
+      "au_pro": 97.70212985340987
+    },
+    "cashew": {
+      "img_auroc": 97.52,
+      "px_auroc": 99.71614721284293,
+      "au_pro": 96.36492369803362
+    },
+    "chewinggum": {
+      "img_auroc": 98.82,
+      "px_auroc": 99.51734941525126,
+      "au_pro": 94.39998520350198
+    },
+    "fryum": {
+      "img_auroc": 98.7,
+      "px_auroc": 98.18427472251904,
+      "au_pro": 94.64930636160004
+    },
+    "macaroni1": {
+      "img_auroc": 95.045,
+      "px_auroc": 99.83698525620332,
+      "au_pro": 99.14875832129407
+    },
+    "macaroni2": {
+      "img_auroc": 88.61,
+      "px_auroc": 99.63913922872247,
+      "au_pro": 98.09640774742856
+    },
+    "pcb1": {
+      "img_auroc": 98.64999999999999,
+      "px_auroc": 99.52095415084395,
+      "au_pro": 95.84533542036078
+    },
+    "pcb2": {
+      "img_auroc": 96.16,
+      "px_auroc": 97.09753473865254,
+      "au_pro": 91.28193123773889
+    },
+    "pcb3": {
+      "img_auroc": 98.16336633663366,
+      "px_auroc": 98.33597230389238,
+      "au_pro": 93.4776972881223
+    },
+    "pcb4": {
+      "img_auroc": 99.76237623762376,
+      "px_auroc": 98.9611592707083,
+      "au_pro": 94.34586724587174
+    },
+    "pipe_fryum": {
+      "img_auroc": 98.86,
+      "px_auroc": 99.38193790258667,
+      "au_pro": 97.75030904030776
+    }
+  },
+  "tempos": {
+    "candle": {
+      "memory_bank_sec": 33.811,
+      "inference_ms_per_img": 95.27
+    },
+    "capsules": {
+      "memory_bank_sec": 24.236,
+      "inference_ms_per_img": 117.13
+    },
+    "cashew": {
+      "memory_bank_sec": 17.477,
+      "inference_ms_per_img": 63.89
+    },
+    "chewinggum": {
+      "memory_bank_sec": 18.056,
+      "inference_ms_per_img": 70.13
+    },
+    "fryum": {
+      "memory_bank_sec": 19.672,
+      "inference_ms_per_img": 81.03
+    },
+    "macaroni1": {
+      "memory_bank_sec": 39.151,
+      "inference_ms_per_img": 137.75
+    },
+    "macaroni2": {
+      "memory_bank_sec": 38.89,
+      "inference_ms_per_img": 152.42
+    },
+    "pcb1": {
+      "memory_bank_sec": 38.265,
+      "inference_ms_per_img": 105.87
+    },
+    "pcb2": {
+      "memory_bank_sec": 37.98,
+      "inference_ms_per_img": 106.61
+    },
+    "pcb3": {
+      "memory_bank_sec": 41.066,
+      "inference_ms_per_img": 139.55
+    },
+    "pcb4": {
+      "memory_bank_sec": 37.278,
+      "inference_ms_per_img": 100.89
+    },
+    "pipe_fryum": {
+      "memory_bank_sec": 16.443,
+      "inference_ms_per_img": 65.11
+    }
+  }
+}
